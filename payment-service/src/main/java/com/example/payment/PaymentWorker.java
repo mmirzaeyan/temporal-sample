@@ -20,7 +20,7 @@ public class PaymentWorker {
     @PostConstruct
     public void start() {
         WorkerFactory factory = WorkerFactory.newInstance(client);
-        Worker worker = factory.newWorker("ORDER_TASK_QUEUE");
+        Worker worker = factory.newWorker("PAYMENT_TASK_QUEUE");
         worker.registerActivitiesImplementations(impl);
         factory.start();
     }

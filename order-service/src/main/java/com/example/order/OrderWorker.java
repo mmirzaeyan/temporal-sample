@@ -19,6 +19,7 @@ public class OrderWorker {
         WorkerFactory factory = WorkerFactory.newInstance(client);
         Worker worker = factory.newWorker("ORDER_TASK_QUEUE");
         worker.registerWorkflowImplementationTypes(OrderWorkflowImpl.class);
+        worker.registerWorkflowImplementationTypes(RollbackOrderWorkFlowImpl.class);
         factory.start();
     }
 }

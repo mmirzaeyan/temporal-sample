@@ -17,7 +17,7 @@ public class OrderWorkflowImpl implements OrderWorkflow {
     private final InventoryActivities inventory =
             Workflow.newActivityStub(InventoryActivities.class,
                     ActivityOptions.newBuilder()
-                            .setTaskQueue("ORDER_TASK_QUEUE")
+                            .setTaskQueue("INVENTORY_TASK_QUEUE")
                             .setStartToCloseTimeout(Duration.ofSeconds(10))
                             .setRetryOptions(RetryOptions.newBuilder()
                                     .setMaximumAttempts(1)
@@ -27,7 +27,7 @@ public class OrderWorkflowImpl implements OrderWorkflow {
     private final PaymentActivities payment =
             Workflow.newActivityStub(PaymentActivities.class,
                     ActivityOptions.newBuilder()
-                            .setTaskQueue("ORDER_TASK_QUEUE")
+                            .setTaskQueue("PAYMENT_TASK_QUEUE")
                             .setStartToCloseTimeout(Duration.ofSeconds(10))
                             .setRetryOptions(RetryOptions.newBuilder()
                                     .setMaximumAttempts(1)
@@ -39,11 +39,29 @@ public class OrderWorkflowImpl implements OrderWorkflow {
     public void placeOrder(String orderId) {
         Saga saga = new Saga(new Saga.Options.Builder().setParallelCompensation(false).build());
         try {
-            saga.addCompensation(inventory::cancelInventory, orderId);
-            inventory.reserveInventory(orderId);
 
-            saga.addCompensation(payment::refundCustomer, orderId);
+  /*          // تعریف child workflow
+            RollbackOrderWorkflow rollbackWorkflow = Workflow.newChildWorkflowStub(
+                    RollbackOrderWorkflow.class,
+                    ChildWorkflowOptions.newBuilder()
+                            .setWorkflowId("rollback-" + orderId)
+                            .setTaskQueue("ORDER_TASK_QUEUE")
+                            .build()
+            );
+
+            // ۵ دقیقه صبر کن
+            Workflow.sleep(Duration.ofMinutes(5));
+
+            // بعد از ۵ دقیقه rollback شروع بشه
+            rollbackWorkflow.rollbackOrder(orderId);*/
+
+
+
+            inventory.reserveInventory(orderId);
+            saga.addCompensation(inventory::cancelInventory, orderId);
+
             payment.chargeCustomer(orderId);
+            saga.addCompensation(payment::refundCustomer, orderId);
 
 
         } catch (Exception e) {

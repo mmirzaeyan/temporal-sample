@@ -20,4 +20,13 @@ public class TemporalConfig {
         );
         return WorkflowClient.newInstance(service);
     }
+
+    @Bean
+    public WorkflowServiceStubs workflowServiceStubs() {
+        return WorkflowServiceStubs.newInstance(
+                WorkflowServiceStubsOptions.newBuilder()
+                        .setTarget(System.getProperty("temporal.target", "192.168.161.75:7233"))
+                        .build()
+        );
+    }
 }

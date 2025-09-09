@@ -8,9 +8,7 @@ import org.springframework.stereotype.Component;
 public class PaymentActivitiesImpl implements PaymentActivities {
     @Override
     public void chargeCustomer(String orderId) {
-        System.out.println("Salaaaammmm");
-        throw new UnsupportedOperationException("Not supported yet.");
-        //System.out.println("💰 Customer charged for " + orderId);
+        System.out.println("💰 Customer charged for " + orderId);
     }
 
     @Override
